@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NurseAI – Your Health Companion</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="splash-orb"></div>
+    <div class="splash-logo">🩺</div>
+    <h1 class="splash-name">NurseAI</h1>
+    <p class="splash-tagline">Your health companion, always here</p>
+    <div class="splash-progress"><div class="splash-bar"></div></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">🩺 <span>NurseAI</span></div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="notifBtn" title="Notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot" id="notifDot"></span>
+      </button>
+      <button class="avatar-btn" onclick="nav('profile')">
+        <span id="avatarInitial">P</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION PANEL -->
+  <div id="notifPanel" class="notif-panel hidden">
+    <div class="notif-header"><strong>Reminders</strong><button onclick="closeNotif()">✕</button></div>
+    <div id="notifList"><p class="empty-note">No reminders yet</p></div>
+  </div>
+
+  <!-- PAGES -->
+  <main id="mainContent">
+
+    <!-- ══════════════════════════════
+         HOME
+    ══════════════════════════════ -->
+    <section id="pg-home" class="page active">
+
+      <div class="home-hero">
+        <div class="hero-left">
+          <p class="hero-time" id="heroTime">Good morning</p>
+          <h2 class="hero-name">Hello, <span id="heroName">friend</span> 👋</h2>
+          <p class="hero-sub">How are you feeling today?</p>
+        </div>
+        <div class="hero-nurse">
+          <div class="nurse-bubble">👩‍⚕️</div>
+          <div class="nurse-status">Online</div>
+        </div>
+      </div>
+
+      <!-- QUICK MOOD -->
+      <div class="home-section">
+        <p class="section-label">Quick mood check</p>
+        <div class="mood-strip" id="homeMoodStrip">
+          <button class="mood-chip" data-val="amazing" onclick="quickMood(this)">🤩 Amazing</button>
+          <button class="mood-chip" data-val="good" onclick="quickMood(this)">😊 Good</button>
+          <button class="mood-chip" data-val="okay" onclick="quickMood(this)">😐 Okay</button>
+          <button class="mood-chip" data-val="low" onclick="quickMood(this)">😔 Low</button>
+          <button class="mood-chip" data-val="anxious" onclick="quickMood(this)">😰 Anxious</button>
+          <button class="mood-chip" data-val="pain" onclick="quickMood(this)">🤕 In pain</button>
+        </div>
+      </div>
+
+      <!-- NEXT MED BANNER -->
+      <div class="next-med-banner" id="nextMedBanner" onclick="nav('medicines')">
+        <div class="nmd-icon">💊</div>
+        <div class="nmd-text">
+          <span class="nmd-label">Next dose</span>
+          <strong class="nmd-name" id="nmdName">No medicines added</strong>
+          <span class="nmd-time" id="nmdTime">Add medicines to get reminders</span>
+        </div>
+        <svg class="nmd-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <!-- TILES -->
+      <div class="home-section">
+        <p class="section-label">Your care modules</p>
+        <div class="tile-grid">
+          <div class="tile tile-mint" onclick="nav('chat')">
+            <div class="tile-icon">💬</div>
+            <div class="tile-name">Talk to Aisha</div>
+            <div class="tile-desc">AI nurse, always listening</div>
+          </div>
+          <div class="tile tile-rose" onclick="nav('diagnose')">
+            <div class="tile-icon">🩺</div>
+            <div class="tile-name">Symptom Check</div>
+            <div class="tile-desc">What's bothering you?</div>
+          </div>
+          <div class="tile tile-sage" onclick="nav('remedies')">
+            <div class="tile-icon">🌿</div>
+            <div class="tile-name">Home Remedies</div>
+            <div class="tile-desc">Natural trusted solutions</div>
+          </div>
+          <div class="tile tile-lavender" onclick="nav('mental')">
+            <div class="tile-icon">🧠</div>
+            <div class="tile-name">Mental Wellness</div>
+            <div class="tile-desc">Breathe · reflect · heal</div>
+          </div>
+          <div class="tile tile-sky" onclick="nav('vitals')">
+            <div class="tile-icon">📊</div>
+            <div class="tile-name">Vitals Tracker</div>
+            <div class="tile-desc">BP · glucose · temp</div>
+          </div>
+          <div class="tile tile-rose" onclick="nav('detect')">
+  <div class="tile-icon">🔬</div>
+  <div class="tile-name">Disease Detection</div>
+  <div class="tile-desc">AI image & scan analysis</div>
+</div>
+          <div class="tile tile-peach" onclick="nav('medicines')">
+            <div class="tile-icon">💊</div>
+            <div class="tile-name">Medicines</div>
+            <div class="tile-desc">Schedule & reminders</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT VITALS STRIP -->
+      <div class="home-section" id="recentVitalsSection" style="display:none">
+        <p class="section-label">Recent vitals</p>
+        <div class="vitals-strip" id="recentVitalsStrip"></div>
+      </div>
+
+    </section><!-- /home -->
+
+    <!-- ══════════════════════════════
+         CHAT
+    ══════════════════════════════ -->
+    <section id="pg-chat" class="page">
+      <div class="page-header">
+        <button class="back-btn" onclick="nav('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="ph-info">
+          <span class="ph-title">Nurse Aisha</span>
+          <span class="ph-status" id="aiStatus">● Online</span>
+        </div>
+        <button class="icon-btn" onclick="clearChat()" title="Clear chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <!-- messages rendered by JS -->
+      </div>
+
+      <div class="chat-quick-replies" id="chatQR">
+        <button onclick="sendSug('I have a headache since this morning')">😣 Headache</button>
+        <button onclick="sendSug('I have a fever')">🤒 Fever</button>
+        <button onclick="sendSug('I feel very anxious and my heart is racing')">😰 Anxious</button>
+        <button onclick="sendSug('I have trouble sleeping at night')">😴 Can\'t sleep</button>
+        <button onclick="sendSug('My stomach is hurting and I feel nauseous')">🤢 Stomach pain</button>
+        <button onclick="sendSug('I feel really sad and low today')">😔 Feeling low</button>
+      </div>
+
+      <div class="chat-bar">
+        <input type="text" id="chatInput" placeholder="Tell Aisha how you're feeling…" autocomplete="off" onkeydown="if(event.key==='Enter')doSend()"/>
+        <button class="send-btn" onclick="doSend()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════
+         MEDICINES
+    ══════════════════════════════ -->
+    <section id="pg-medicines" class="page">
+      <div class="page-header">
+        <button class="back-btn" onclick="nav('home')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="ph-title">Medicine Reminders</span>
+        <button class="add-btn" onclick="openMedForm()">+ Add</button>
+      </div>
+      <div class="page-body">
+        <div id="medListWrap"></div>
+
+        <!-- ADD FORM -->
+        <div id="medForm" class="form-card hidden">
+          <h3 class="form-heading">Add Medicine</h3>
+          <div class="form-group">
+            <label>Medicine name *</label>
+            <input type="text" id="fMedName" placeholder="e.g. Paracetamol 500mg"/>
+          </div>
+          <div class="form-group">
+            <label>Dosage</label>
+            <input type="text" id="fMedDose" placeholder="e.g. 1 tablet"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Time *</label>
+              <input type="time" id="fMedTime" value="08:00"/>
+            </div>
+            <div class="form-group">
+              <label>When</label>
+              <select id="fMedWhen">
+                <option>After food</option>
+                <option>Before food</option>
+                <option>With water</option>
+                <option>At bedtime</option>
+                <option>Empty stomach</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Frequency</label>
+              <select id="fMedFreq">
+                <option>Once daily</option>
+                <option>Twice daily</option>
+                <option>Thrice daily</option>
+                <option>Weekly</option>
+                <option>As needed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Color tag</label>
+              <select id="fMedColor">
+                <option value="mint">Mint</option>
+                <option value="rose">Rose</option>
+                <option value="sky">Sky</option>
+                <option value="peach">Peach</option>
+                <option value="lavender">Lavender</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes (optional)</label>
+            <input type="text" id="fMedNote" placeholder="e.g. Take with milk"/>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" onclick="saveMed()">Save Medicine</button>
+            <button class="btn-ghost" onclick="closeMedForm()">Cancel</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════
+         DIAGNOSE
+    ══════════════════════════════ -->
+    <section id="pg-diagnose" class="page">
+      <div class="page-header">
+        <button class="back-btn" onclick="nav('home')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="ph-title">Symptom Checker</span>
+        <button class="icon-btn" onclick="resetDiagnose()" title="Reset">↺</button>
+      </div>
+      <div class="page-body">
+        <p class="page-intro">Select everything you're currently experiencing. Be as specific as possible — I'll give you the best guidance I can.</p>
+
+        <div class="sym-category">
+          <div class="sym-cat-label">🌡 General</div>
+          <div class="sym-row">
+            <span class="sym" onclick="toggleSym(this)">Fever</span>
+            <span class="sym" onclick="toggleSym(this)">Chills</span>
+            <span class="sym" onclick="toggleSym(this)">Fatigue</span>
+            <span class="sym" onclick="toggleSym(this)">Body ache</span>
+            <span class="sym" onclick="toggleSym(this)">Weakness</span>
+            <span class="sym" onclick="toggleSym(this)">Night sweats</span>
+            <span class="sym" onclick="toggleSym(this)">Loss of appetite</span>
+            <span class="sym" onclick="toggleSym(this)">Weight loss</span>
+          </div>
+        </div>
+
+        <div class="sym-category">
+          <div class="sym-cat-label">🤧 Head & Respiratory</div>
+          <div class="sym-row">
+            <span class="sym" onclick="toggleSym(this)">Headache</span>
+            <span class="sym" onclick="toggleSym(this)">Migraine</span>
+            <span class="sym" onclick="toggleSym(this)">Runny nose</span>
+            <span class="sym" onclick="toggleSym(this)">Blocked nose</span>
+            <span class="sym" onclick="toggleSym(this)">Sneezing</span>
+            <span class="sym" onclick="toggleSym(this)">Sore throat</span>
+            <span class="sym" onclick="toggleSym(this)">Dry cough</span>
+            <span class="sym" onclick="toggleSym(this)">Wet cough</span>
+            <span class="sym" onclick="toggleSym(this)">Chest tightness</span>
+            <span class="sym" onclick="toggleSym(this)">Shortness of breath</span>
+            <span class="sym" onclick="toggleSym(this)">Wheezing</span>
+          </div>
+        </div>
+
+        <div class="sym-category">
+          <div class="sym-cat-label">🫃 Digestive</div>
+          <div class="sym-row">
+            <span class="sym" onclick="toggleSym(this)">Nausea</span>
+            <span class="sym" onclick="toggleSym(this)">Vomiting</span>
+            <span class="sym" onclick="toggleSym(this)">Stomach pain</span>
+            <span class="sym" onclick="toggleSym(this)">Bloating</span>
+            <span class="sym" onclick="toggleSym(this)">Acidity</span>
+            <span class="sym" onclick="toggleSym(this)">Diarrhea</span>
+            <span class="sym" onclick="toggleSym(this)">Constipation</span>
+            <span class="sym" onclick="toggleSym(this)">Indigestion</span>
+          </div>
+        </div>
+
+        <div class="sym-category">
+          <div class="sym-cat-label">🧠 Neurological & Mental</div>
+          <div class="sym-row">
+            <span class="sym" onclick="toggleSym(this)">Dizziness</span>
+            <span class="sym" onclick="toggleSym(this)">Fainting</span>
+            <span class="sym" onclick="toggleSym(this)">Memory issues</span>
+            <span class="sym" onclick="toggleSym(this)">Numbness</span>
+            <span class="sym" onclick="toggleSym(this)">Tingling</span>
+            <span class="sym" onclick="toggleSym(this)">Anxiety</span>
+            <span class="sym" onclick="toggleSym(this)">Depression</span>
+            <span class="sym" onclick="toggleSym(this)">Insomnia</span>
+          </div>
+        </div>
+
+        <div class="sym-category">
+          <div class="sym-cat-label">💪 Muscles & Joints</div>
+          <div class="sym-row">
+            <span class="sym" onclick="toggleSym(this)">Joint pain</span>
+            <span class="sym" onclick="toggleSym(this)">Back pain</span>
+            <span class="sym" onclick="toggleSym(this)">Neck pain</span>
+            <span class="sym" onclick="toggleSym(this)">Muscle cramps</span>
+            <span class="sym" onclick="toggleSym(this)">Swelling</span>
+          </div>
+        </div>
+
+        <div class="sym-category">
+          <div class="sym-cat-label">🫀 Heart & Circulation</div>
+          <div class="sym-row">
+            <span class="sym" onclick="toggleSym(this)">Chest pain</span>
+            <span class="sym" onclick="toggleSym(this)">Palpitations</span>
+            <span class="sym" onclick="toggleSym(this)">High BP</span>
+            <span class="sym" onclick="toggleSym(this)">Irregular heartbeat</span>
+          </div>
+        </div>
+
+        <div class="sym-selected-count" id="symCount">0 symptoms selected</div>
+        <button class="btn-primary full-width" onclick="runDiagnose()" id="diagnoseBtn">Analyze My Symptoms</button>
+
+        <div id="diagnoseResult" class="diagnose-result hidden"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════
+         REMEDIES
+    ══════════════════════════════ -->
+    <section id="pg-remedies" class="page">
+      <div class="page-header">
+        <button class="back-btn" onclick="nav('home')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="ph-title">Home Remedies</span>
+        <div></div>
+      </div>
+      <div class="page-body">
+        <input class="search-box" type="text" placeholder="🔍  Search remedies, conditions…" oninput="filterRemedies(this.value)"/>
+        <div id="remedyGrid"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════
+         MENTAL WELLNESS
+    ══════════════════════════════ -->
+    <section id="pg-mental" class="page">
+      <div class="page-header">
+        <button class="back-btn" onclick="nav('home')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="ph-title">Mental Wellness</span>
+        <div></div>
+      </div>
+      <div class="page-body">
+
+        <div class="mental-hero-card">
+          <h2 class="mental-quote" id="mentalQuote">"You are not alone. Every storm runs out of rain."</h2>
+          <button class="quote-refresh" onclick="refreshQuote()">New quote ↻</button>
+        </div>
+
+        <!-- MOOD CHECK -->
+        <div class="wellness-block">
+          <p class="block-label">How are you feeling right now?</p>
+          <div class="mood-grid" id="mentalMoodGrid">
+            <button class="mood-card" onclick="setMentalMood(this,'😄','Joyful')">😄<span>Joyful</span></button>
+            <button class="mood-card" onclick="setMentalMood(this,'🙂','Content')">🙂<span>Content</span></button>
+            <button class="mood-card" onclick="setMentalMood(this,'😐','Neutral')">😐<span>Neutral</span></button>
+            <button class="mood-card" onclick="setMentalMood(this,'😔','Sad')">😔<span>Sad</span></button>
+            <button class="mood-card" onclick="setMentalMood(this,'😢','Tearful')">😢<span>Tearful</span></button>
+            <button class="mood-card" onclick="setMentalMood(this,'😰','Anxious')">😰<span>Anxious</span></button>
+            <button class="mood-card" onclick="setMentalMood(this,'😤','Frustrated')">😤<span>Frustrated</span></button>
+            <button class="mood-card" onclick="setMentalMood(this,'😶','Numb')">😶<span>Numb</span></button>
+          </div>
+          <div id="moodResponse" class="mood-response hidden"></div>
+        </div>
+
+        <!-- BREATHING -->
+        <div class="wellness-block">
+          <p class="block-label">4–7–8 Breathing Exercise</p>
+          <div class="breath-zone">
+            <div class="breath-ring" id="breathRing">
+              <div class="breath-inner" id="breathInner">
+                <span id="breathLabel">Tap to start</span>
+                <span id="breathCount"></span>
+              </div>
+            </div>
+            <p class="breath-tip" id="breathTip">This technique activates your parasympathetic nervous system, reducing anxiety in minutes.</p>
+          </div>
+          <div class="breath-controls">
+            <button class="btn-primary" id="breathBtn" onclick="toggleBreath()">Start Breathing</button>
+            <button class="btn-ghost" id="breathStop" onclick="stopBreath()" style="display:none">Stop</button>
+          </div>
+          <div class="breath-progress" id="breathProgress"></div>
+        </div>
+
+        <!-- GROUNDING -->
+        <div class="wellness-block">
+          <p class="block-label">5–4–3–2–1 Grounding (for anxiety)</p>
+          <div class="grounding-steps">
+            <div class="ground-step">👁 <strong>5 things</strong> you can see right now</div>
+            <div class="ground-step">✋ <strong>4 things</strong> you can physically touch</div>
+            <div class="ground-step">👂 <strong>3 things</strong> you can hear</div>
+            <div class="ground-step">👃 <strong>2 things</strong> you can smell</div>
+            <div class="ground-step">👅 <strong>1 thing</strong> you can taste</div>
+          </div>
+        </div>
+
+        <!-- JOURNAL -->
+        <div class="wellness-block">
+          <p class="block-label">📝 Private Journal</p>
+          <p class="block-sub">No one can see this. Just you and your thoughts.</p>
+          <textarea class="journal-area" id="journalText" placeholder="Write anything... How is your day going? What's weighing on you? What are you grateful for?"></textarea>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button class="btn-primary" style="flex:1" onclick="saveJournal()">Save Entry</button>
+            <button class="btn-ghost" style="flex:1" onclick="clearJournal()">Clear</button>
+          </div>
+          <div id="journalHistory" style="margin-top:1.5rem"></div>
+        </div>
+
+        <!-- AFFIRMATIONS -->
+        <div class="wellness-block">
+          <p class="block-label">✨ Today's Affirmation</p>
+          <div class="affirmation-card" id="affirmCard"></div>
+          <button class="btn-ghost full-width" style="margin-top:10px" onclick="newAffirmation()">New affirmation ↻</button>
+        </div>
+
+        <!-- CRISIS -->
+        <div class="crisis-block">
+          <div class="crisis-icon">🆘</div>
+          <div>
+            <strong>Need immediate help?</strong>
+            <p>If you're in crisis or having thoughts of self-harm, please reach out right now.</p>
+            <a class="crisis-line" href="tel:9152987821">📞 iCall (India): 9152987821</a>
+            <a class="crisis-line" href="tel:18602662345">📞 Vandrevala Foundation: 1860-2662-345</a>
+            <a class="crisis-line" href="tel:112">🚨 Emergency: 112</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════
+         VITALS
+    ══════════════════════════════ -->
+    <section id="pg-vitals" class="page">
+      <div class="page-header">
+        <button class="back-btn" onclick="nav('home')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="ph-title">Vitals Tracker</span>
+        <div></div>
+      </div>
+      <div class="page-body">
+        <div class="vitals-cards">
+          <div class="vital-card vc-red" onclick="openVitalModal('bp')">
+            <div class="vc-icon">❤️</div>
+            <div class="vc-label">Blood Pressure</div>
+            <div class="vc-val" id="vc-bp">–/–</div>
+            <div class="vc-unit">mmHg</div>
+            <div class="vc-status" id="vcs-bp"></div>
+          </div>
+          <div class="vital-card vc-blue" onclick="openVitalModal('sugar')">
+            <div class="vc-icon">🩸</div>
+            <div class="vc-label">Blood Sugar</div>
+            <div class="vc-val" id="vc-sugar">–</div>
+            <div class="vc-unit">mg/dL</div>
+            <div class="vc-status" id="vcs-sugar"></div>
+          </div>
+          <div class="vital-card vc-amber" onclick="openVitalModal('temp')">
+            <div class="vc-icon">🌡️</div>
+            <div class="vc-label">Temperature</div>
+            <div class="vc-val" id="vc-temp">–</div>
+            <div class="vc-unit">°F</div>
+            <div class="vc-status" id="vcs-temp"></div>
+          </div>
+          <div class="vital-card vc-pink" onclick="openVitalModal('hr')">
+            <div class="vc-icon">💓</div>
+            <div class="vc-label">Heart Rate</div>
+            <div class="vc-val" id="vc-hr">–</div>
+            <div class="vc-unit">bpm</div>
+            <div class="vc-status" id="vcs-hr"></div>
+          </div>
+          <div class="vital-card vc-teal" onclick="openVitalModal('spo2')">
+            <div class="vc-icon">🫁</div>
+            <div class="vc-label">SpO2</div>
+            <div class="vc-val" id="vc-spo2">–</div>
+            <div class="vc-unit">%</div>
+            <div class="vc-status" id="vcs-spo2"></div>
+          </div>
+          <div class="vital-card vc-green" onclick="openVitalModal('weight')">
+            <div class="vc-icon">⚖️</div>
+            <div class="vc-label">Weight</div>
+            <div class="vc-val" id="vc-weight">–</div>
+            <div class="vc-unit">kg</div>
+            <div class="vc-status" id="vcs-weight"></div>
+          </div>
+        </div>
+
+        <p class="section-label" style="margin-top:1.5rem">Reading History</p>
+        <div id="vitalHistory"></div>
+      </div>
+
+      <!-- VITAL INPUT MODAL -->
+      <div id="vitalModal" class="modal-overlay hidden">
+        <div class="modal-box">
+          <h3 id="vitalModalTitle">Log Reading</h3>
+          <div id="vitalModalBody"></div>
+          <div class="form-actions" style="margin-top:1rem">
+            <button class="btn-primary" onclick="saveVital()">Save</button>
+            <button class="btn-ghost" onclick="closeVitalModal()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════
+         PROFILE
+    ══════════════════════════════ -->
+    <section id="pg-profile" class="page">
+      <div class="page-header">
+        <button class="back-btn" onclick="nav('home')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="ph-title">My Profile</span>
+        <div></div>
+      </div>
+      <div class="page-body">
+        <div class="profile-banner">
+          <div class="profile-av" id="profileAv">P</div>
+          <div>
+            <h2 id="profileDisplayName">Priya</h2>
+            <p id="profileDisplayAge" style="color:var(--muted);font-size:14px">Set up your profile</p>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-group"><label>Your Name *</label><input type="text" id="pName" placeholder="Your full name"/></div>
+          <div class="form-row">
+            <div class="form-group"><label>Age</label><input type="number" id="pAge" placeholder="25"/></div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="pGender">
+                <option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Blood Group</label>
+            <select id="pBlood">
+              <option value="">Not sure</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Known Medical Conditions</label><input type="text" id="pConditions" placeholder="e.g. Diabetes, Hypertension"/></div>
+          <div class="form-group"><label>Allergies</label><input type="text" id="pAllergies" placeholder="e.g. Penicillin, Dust"/></div>
+          <div class="form-group"><label>Emergency Contact</label><input type="text" id="pEmergency" placeholder="Name & phone number"/></div>
+          <button class="btn-primary full-width" onclick="saveProfile()">Save Profile</button>
+        </div>
+
+        <div class="stats-banner">
+          <div class="stat-cell">
+            <strong id="sMeds">0</strong>
+            <span>Medicines</span>
+          </div>
+          <div class="stat-cell">
+            <strong id="sVitals">0</strong>
+            <span>Vitals logged</span>
+          </div>
+          <div class="stat-cell">
+            <strong id="sJournals">0</strong>
+            <span>Journal entries</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+     DISEASE DETECTION PAGE
+     Paste this INSIDE the <main id="mainContent"> section
+     in your index.html — after the last </section> tag
+     and BEFORE </main>
+══════════════════════════════════════════════════════ -->
+
+<section id="pg-detect" class="page">
+  <div class="page-header">
+    <button class="back-btn" onclick="nav('home')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span class="ph-title">Disease Detection AI</span>
+    <div></div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- INTRO -->
+    <div class="detect-hero">
+      <div class="detect-hero-icon">🔬</div>
+      <h2 class="detect-hero-title">AI Medical Image Analysis</h2>
+      <p class="detect-hero-sub">Upload a photo or scan report. Our AI will analyze it and explain what it sees in simple language.</p>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="detect-disclaimer">
+      ⚠️ <strong>Important:</strong> This AI analysis is for guidance only and does not replace professional medical diagnosis. Always consult a qualified doctor.
+    </div>
+
+    <!-- DETECTION TYPE SELECTOR -->
+    <p class="section-label">What would you like to analyze?</p>
+    <div class="detect-type-grid">
+
+      <div class="detect-type-card dtc-skin active" data-type="skin" onclick="selectDetectType(this,'skin')">
+        <div class="dtc-icon">🩹</div>
+        <div class="dtc-name">Skin Condition</div>
+        <div class="dtc-desc">Rash, acne, wound, mole</div>
+      </div>
+
+      <div class="detect-type-card dtc-xray" data-type="xray" onclick="selectDetectType(this,'xray')">
+        <div class="dtc-icon">🫁</div>
+        <div class="dtc-name">Chest X-Ray</div>
+        <div class="dtc-desc">Lung & heart analysis</div>
+      </div>
+
+      <div class="detect-type-card dtc-eye" data-type="eye" onclick="selectDetectType(this,'eye')">
+        <div class="dtc-icon">👁️</div>
+        <div class="dtc-name">Eye Condition</div>
+        <div class="dtc-desc">Redness, infection, injury</div>
+      </div>
+
+      <div class="detect-type-card dtc-report" data-type="report" onclick="selectDetectType(this,'report')">
+        <div class="dtc-icon">📋</div>
+        <div class="dtc-name">Scan Report</div>
+        <div class="dtc-desc">Lab reports, MRI, CT, Blood test</div>
+      </div>
+
+    </div>
+
+    <!-- UPLOAD AREA -->
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('detectFileInput').click()">
+      <input type="file" id="detectFileInput" accept="image/*" style="display:none" onchange="handleFileSelect(this)"/>
+      <div class="upload-icon" id="uploadIcon">📷</div>
+      <div class="upload-title" id="uploadTitle">Tap to upload image</div>
+      <div class="upload-sub" id="uploadSub">JPG, PNG supported · Max 10MB</div>
+      <img id="uploadPreview" class="upload-preview hidden" alt="Preview"/>
+    </div>
+
+    <!-- ANALYZE BUTTON -->
+    <button class="btn-primary full-width" id="analyzeBtn" onclick="runDetection()" style="margin-top:14px;display:none">
+      🔬 Analyze Image
+    </button>
+
+    <!-- LOADING -->
+    <div id="detectLoading" class="detect-loading hidden">
+      <div class="detect-spinner"></div>
+      <p id="detectLoadingText">Analyzing image with AI...</p>
+    </div>
+
+    <!-- RESULT -->
+    <div id="detectResult" class="detect-result hidden"></div>
+
+    <!-- HISTORY -->
+    <div id="detectHistory" style="margin-top:1.5rem"></div>
+
+  </div>
+</section>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-page="home" onclick="nav('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="bnav-btn" data-page="chat" onclick="nav('chat')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chat</span>
+    </button>
+    <button class="bnav-btn" data-page="medicines" onclick="nav('medicines')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><path d="M14.5 10.5 6 19"/><path d="m9.5 10.5 4.5 4.5"/><rect x="14" y="14" width="8" height="8" rx="2"/><path d="M18 17v4"/><path d="M16 19h4"/></svg>
+      <span>Medicines</span>
+    </button>
+    <button class="bnav-btn" data-page="vitals" onclick="nav('vitals')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Vitals</span>
+    </button>
+    <button class="bnav-btn" data-page="mental" onclick="nav('mental')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Wellness</span>
+      <button class="bnav-btn" data-page="detect" onclick="nav('detect')">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  <span>Detect</span>
+</button>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="auth_check.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+<script src="reminder.js"></script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NurseAI – Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --mint: #2DBB8A; --mint-light: #E4F7F0; --mint-mid: #A8E6D0; --mint-dark: #1A8C65;
+      --rose: #E8556D; --text: #1C1C1E; --text2: #48484A; --muted: #8A8A8E;
+      --border: rgba(0,0,0,0.08); --surface: #FFFFFF; --bg: #F5F3EF;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    body::before {
+      content: ''; position: fixed; top: -100px; left: -100px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,187,138,0.15), transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; bottom: -100px; right: -100px;
+      width: 350px; height: 350px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,85,109,0.10), transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .auth-card {
+      background: var(--surface); border-radius: 24px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+      overflow: hidden; position: relative; z-index: 1;
+      animation: cardIn 0.4s ease;
+    }
+    @keyframes cardIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .auth-header {
+      background: linear-gradient(135deg, var(--mint-dark), var(--mint));
+      padding: 32px 28px 28px; text-align: center; position: relative; overflow: hidden;
+    }
+    .auth-header::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.1);
+    }
+    .auth-logo { font-size: 52px; display: block; margin-bottom: 12px; animation: float 3s ease-in-out infinite; position: relative; z-index: 1; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .auth-app-name { font-family: 'Playfair Display', serif; font-size: 30px; color: #fff; margin-bottom: 6px; position: relative; z-index: 1; }
+    .auth-tagline { font-size: 13px; color: rgba(255,255,255,0.75); position: relative; z-index: 1; }
+    .auth-tabs { display: flex; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .auth-tab {
+      flex: 1; padding: 14px; font-size: 14px; font-weight: 600; color: var(--muted);
+      background: none; border: none; cursor: pointer; border-bottom: 3px solid transparent;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .auth-tab.active { color: var(--mint-dark); border-bottom-color: var(--mint-dark); background: var(--surface); }
+    .auth-body { padding: 24px 28px 28px; }
+    .auth-welcome { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); margin-bottom: 6px; }
+    .auth-welcome em { font-style: italic; color: var(--mint-dark); }
+    .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 14px; font-size: 16px; pointer-events: none; }
+    .form-group input {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 14px; font-family: inherit; background: var(--bg);
+      color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(45,187,138,0.12); }
+    .eye-btn { position: absolute; right: 12px; background: none; border: none; cursor: pointer; font-size: 16px; color: var(--muted); padding: 4px; }
+    .auth-submit {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--mint-dark), var(--mint));
+      color: #fff; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 600; font-family: inherit;
+      cursor: pointer; margin-top: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+      box-shadow: 0 4px 16px rgba(45,187,138,0.35);
+    }
+    .auth-submit:hover { opacity: 0.92; }
+    .auth-submit:active { transform: scale(0.98); }
+    .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-msg {
+      padding: 10px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; margin-bottom: 14px;
+      display: none; line-height: 1.5;
+    }
+    .auth-msg.error { background: #FDE8EC; color: #8B2035; border: 1px solid #F5BCC8; display: block; }
+    .auth-msg.success { background: var(--mint-light); color: var(--mint-dark); border: 1px solid var(--mint-mid); display: block; }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4); border-top: 2px solid #fff;
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      margin-right: 8px; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--muted); font-size: 12px; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .features-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .feature-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
+    .auth-footer { padding: 16px 28px; background: var(--bg); border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .auth-page { display: none; }
+    .auth-page.active { display: block; }
+    .strength-bar { height: 3px; border-radius: 99px; background: var(--border); margin-top: 6px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 99px; width: 0; transition: width 0.3s, background 0.3s; }
+    .strength-text { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .debug-info { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="auth-card">
+  <div class="auth-header">
+    <span class="auth-logo">🩺</span>
+    <h1 class="auth-app-name">NurseAI</h1>
+    <p class="auth-tagline">Your personal health companion</p>
+  </div>
+
+  <div class="auth-tabs">
+    <button class="auth-tab active" id="tabSignIn" onclick="switchTab('signin')">Sign In</button>
+    <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+  </div>
+
+  <!-- SIGN IN -->
+  <div class="auth-page active" id="pageSignIn">
+    <div class="auth-body">
+      <h2 class="auth-welcome">Welcome <em>back!</em></h2>
+      <p class="auth-sub">Sign in to access your health dashboard and reminders.</p>
+      <div class="auth-msg" id="signinMsg"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" id="siEmail" placeholder="your@email.com"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="siPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doSignIn()"/>
+          <button class="eye-btn" onclick="togglePass('siPass',this)">👁</button>
+        </div>
+      </div>
+      <button class="auth-submit" id="signinBtn" onclick="doSignIn()">Sign In to NurseAI</button>
+      <p class="debug-info" id="debugInfo"></p>
+      <div class="auth-divider">Your secure health space</div>
+      <div class="features-list">
+        <div class="feature-item"><span>💊</span><span>Medicine reminders with voice alerts</span></div>
+        <div class="feature-item"><span>💬</span><span>AI nurse chat available 24/7</span></div>
+        <div class="feature-item"><span>🔬</span><span>Disease detection from images</span></div>
+        <div class="feature-item"><span>📊</span><span>Vitals tracking and health reports</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="auth-page" id="pageRegister">
+    <div class="auth-body">
+      <h2 class="auth-welcome">Join <em>NurseAI</em></h2>
+      <p class="auth-sub">Create your free account and start your health journey today.</p>
+      <div class="auth-msg" id="registerMsg"></div>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="regName" placeholder="Your full name"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address *</label>
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" id="regEmail" placeholder="your@email.com"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password *</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="regPass" placeholder="Min 6 characters" oninput="checkStrength(this.value)"/>
+          <button class="eye-btn" onclick="togglePass('regPass',this)">👁</button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-text" id="strengthText"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Age</label>
+          <div class="input-wrap">
+            <span class="input-icon">🎂</span>
+            <input type="number" id="regAge" placeholder="25"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="regGender" placeholder="Female / Male"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Known Conditions (optional)</label>
+        <div class="input-wrap">
+          <span class="input-icon">🏥</span>
+          <input type="text" id="regConditions" placeholder="e.g. Diabetes, Hypertension"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Allergies (optional)</label>
+        <div class="input-wrap">
+          <span class="input-icon">⚠️</span>
+          <input type="text" id="regAllergies" placeholder="e.g. Penicillin, Pollen"/>
+        </div>
+      </div>
+      <button class="auth-submit" id="registerBtn" onclick="doRegister()">Create My Account</button>
+    </div>
+  </div>
+
+  <div class="auth-footer">
+    🔒 Your health data is encrypted and stored securely.<br/>
+    We never share your information with third parties.
+  </div>
+</div>
+
+<script>
+  // ── IMPORTANT: Change this if your backend runs on different port ──
+  const API_URL = 'http://127.0.0.1:8000';
+
+  // If already logged in go to app
+  const existing = localStorage.getItem('nurseai_token');
+  if (existing) { window.location.href = 'index.html'; }
+
+  function switchTab(tab) {
+    document.getElementById('pageSignIn').classList.toggle('active', tab === 'signin');
+    document.getElementById('pageRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('tabSignIn').classList.toggle('active', tab === 'signin');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('signinMsg').className = 'auth-msg';
+    document.getElementById('registerMsg').className = 'auth-msg';
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'auth-msg ' + type;
+  }
+
+  function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  }
+
+  function checkStrength(pass) {
+    const fill = document.getElementById('strengthFill');
+    const text = document.getElementById('strengthText');
+    let score = 0;
+    if (pass.length >= 6) score++;
+    if (pass.length >= 10) score++;
+    if (/[A-Z]/.test(pass)) score++;
+    if (/[0-9]/.test(pass)) score++;
+    if (/[^A-Za-z0-9]/.test(pass)) score++;
+    const levels = [
+      {w:'0%',c:'transparent',t:''},
+      {w:'25%',c:'#E8556D',t:'Weak'},
+      {w:'50%',c:'#D4901A',t:'Fair'},
+      {w:'75%',c:'#2DBB8A',t:'Good'},
+      {w:'100%',c:'#1A8C65',t:'Strong ✓'},
+    ];
+    const level = levels[Math.min(score, 4)];
+    fill.style.width = level.w;
+    fill.style.background = level.c;
+    text.textContent = level.t;
+    text.style.color = level.c;
+  }
+
+  // ── SIGN IN ──────────────────────────────────────────
+  async function doSignIn() {
+    const email = document.getElementById('siEmail').value.trim();
+    const pass  = document.getElementById('siPass').value;
+
+    if (!email || !pass) {
+      showMsg('signinMsg', '⚠️ Please enter your email and password.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('signinBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Signing in...';
+    document.getElementById('signinMsg').className = 'auth-msg';
+
+    try {
+      // First check backend is reachable
+      const healthCheck = await fetch(API_URL + '/').catch(() => null);
+      if (!healthCheck) {
+        throw new Error('Cannot reach backend. Make sure uvicorn is running on port 8000.');
+      }
+
+      // Send login request
+      const body = new URLSearchParams();
+      body.append('username', email);
+      body.append('password', pass);
+
+      const res = await fetch(API_URL + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.detail || 'Incorrect email or password. Try registering first.');
+      }
+
+      // Save token
+      localStorage.setItem('nurseai_token', data.access_token);
+      showMsg('signinMsg', '✅ Signed in! Redirecting to your dashboard...', 'success');
+      setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+
+    } catch (err) {
+      showMsg('signinMsg', '❌ ' + err.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In to NurseAI';
+    }
+  }
+
+  // ── REGISTER ─────────────────────────────────────────
+  async function doRegister() {
+    const name       = document.getElementById('regName').value.trim();
+    const email      = document.getElementById('regEmail').value.trim();
+    const pass       = document.getElementById('regPass').value;
+    const age        = document.getElementById('regAge').value;
+    const gender     = document.getElementById('regGender').value.trim();
+    const conditions = document.getElementById('regConditions').value.trim();
+    const allergies  = document.getElementById('regAllergies').value.trim();
+
+    if (!name)        { showMsg('registerMsg', '⚠️ Please enter your full name.', 'error'); return; }
+    if (!email)       { showMsg('registerMsg', '⚠️ Please enter your email address.', 'error'); return; }
+    if (!pass)        { showMsg('registerMsg', '⚠️ Please create a password.', 'error'); return; }
+    if (pass.length < 6) { showMsg('registerMsg', '⚠️ Password must be at least 6 characters.', 'error'); return; }
+
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Creating account...';
+    document.getElementById('registerMsg').className = 'auth-msg';
+
+    try {
+      // Check backend
+      const healthCheck = await fetch(API_URL + '/').catch(() => null);
+      if (!healthCheck) {
+        throw new Error('Cannot reach backend. Make sure uvicorn is running on port 8000.');
+      }
+
+      // Register
+      const registerBody = {
+        name,
+        email,
+        password: pass,
+        age: age ? parseInt(age) : null,
+        gender: gender || 'Not specified',
+        conditions: conditions || null,
+        allergies: allergies || null,
+        blood_group: null,
+        emergency_contact: null
+      };
+
+      const res1 = await fetch(API_URL + '/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(registerBody)
+      });
+
+      const data1 = await res1.json();
+
+      if (!res1.ok) {
+        throw new Error(data1.detail || 'Registration failed. Please try again.');
+      }
+
+      // Auto login after register
+      const loginBody = new URLSearchParams();
+      loginBody.append('username', email);
+      loginBody.append('password', pass);
+
+      const res2 = await fetch(API_URL + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: loginBody.toString()
+      });
+
+      const data2 = await res2.json();
+
+      if (!res2.ok) {
+        // Register worked but login failed — send to sign in tab
+        showMsg('registerMsg', '✅ Account created! Please sign in now.', 'success');
+        setTimeout(() => switchTab('signin'), 2000);
+        return;
+      }
+
+      localStorage.setItem('nurseai_token', data2.access_token);
+      showMsg('registerMsg', '✅ Welcome to NurseAI, ' + name + '! 💙 Redirecting...', 'success');
+      setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+
+    } catch (err) {
+      showMsg('registerMsg', '❌ ' + err.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Create My Account';
+    }
+  }
+</script>
+</body>
+</html>

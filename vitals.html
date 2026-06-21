@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NurseAI — Vitals Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --mint:#2DBB8A;--mint-dark:#1A8C65;--mint-light:#E4F7F0;--mint-mid:#A8E6D0;
+      --rose:#E8556D;--amber:#F59E0B;--blue:#3B82F6;--purple:#8B5CF6;
+      --text:#1C1C1E;--text2:#48484A;--muted:#8A8A8E;
+      --border:rgba(0,0,0,0.08);--surface:#fff;--bg:#F5F3EF;
+    }
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);min-height:100vh;color:var(--text)}
+    body::before{content:'';position:fixed;top:-120px;left:-120px;width:500px;height:500px;border-radius:50%;
+      background:radial-gradient(circle,rgba(45,187,138,0.12),transparent 70%);pointer-events:none;z-index:0}
+    body::after{content:'';position:fixed;bottom:-100px;right:-100px;width:400px;height:400px;border-radius:50%;
+      background:radial-gradient(circle,rgba(232,85,109,0.08),transparent 70%);pointer-events:none;z-index:0}
+
+    /* HEADER */
+    .header{background:linear-gradient(135deg,var(--mint-dark),var(--mint));padding:20px 24px;
+      display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+    .header::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;
+      border-radius:50%;background:rgba(255,255,255,0.08)}
+    .header-back{background:rgba(255,255,255,0.2);border:none;color:#fff;width:40px;height:40px;
+      border-radius:12px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+    .header-title{font-family:'Playfair Display',serif;font-size:22px;color:#fff;font-weight:600}
+    .header-sub{font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px}
+
+    /* LAYOUT */
+    .container{max-width:900px;margin:0 auto;padding:20px 16px 40px;position:relative;z-index:1}
+
+    /* VITAL CARDS GRID */
+    .vitals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+    .vital-card{background:var(--surface);border-radius:18px;padding:16px;
+      box-shadow:0 2px 16px rgba(0,0,0,0.07);cursor:pointer;border:2px solid transparent;
+      transition:all 0.2s;position:relative;overflow:hidden}
+    .vital-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.12)}
+    .vital-card.selected{border-color:var(--mint)}
+    .vital-card.alert{border-color:var(--rose)}
+    .vital-card.warning{border-color:var(--amber)}
+    .vital-icon{font-size:28px;margin-bottom:8px;display:block}
+    .vital-name{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px}
+    .vital-value{font-size:22px;font-weight:800;color:var(--text);line-height:1}
+    .vital-unit{font-size:11px;color:var(--muted);margin-top:2px}
+    .vital-status{font-size:11px;font-weight:600;margin-top:6px;padding:3px 8px;border-radius:20px;display:inline-block}
+    .status-normal{background:#E4F7F0;color:#1A8C65}
+    .status-high{background:#FDE8EC;color:#C0392B}
+    .status-low{background:#FFF3CD;color:#856404}
+    .status-empty{background:#F5F3EF;color:#8A8A8E}
+    .vital-card-glow{position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;
+      transform:translate(20px,-20px);opacity:0.12}
+
+    /* LOG FORM */
+    .log-section{background:var(--surface);border-radius:20px;padding:20px;
+      box-shadow:0 2px 16px rgba(0,0,0,0.07);margin-bottom:24px}
+    .section-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);
+      margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .vital-select-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .vital-pill{padding:8px 14px;border-radius:20px;border:1.5px solid var(--border);
+      background:var(--bg);font-size:13px;font-weight:600;cursor:pointer;
+      transition:all 0.2s;font-family:inherit;color:var(--text2)}
+    .vital-pill.active{background:var(--mint-dark);color:#fff;border-color:var(--mint-dark)}
+    .input-row{display:flex;gap:10px;align-items:flex-end}
+    .form-group{flex:1}
+    .form-group label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;
+      letter-spacing:0.05em;display:block;margin-bottom:6px}
+    .form-group input{width:100%;padding:12px 14px;border:1.5px solid var(--border);
+      border-radius:12px;font-size:15px;font-family:inherit;background:var(--bg);
+      color:var(--text);outline:none;transition:border-color 0.2s}
+    .form-group input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(45,187,138,0.12)}
+    .log-btn{padding:12px 22px;background:linear-gradient(135deg,var(--mint-dark),var(--mint));
+      color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;
+      cursor:pointer;font-family:inherit;white-space:nowrap;
+      box-shadow:0 4px 14px rgba(45,187,138,0.3);transition:opacity 0.15s}
+    .log-btn:hover{opacity:0.9}
+    .hint-text{font-size:12px;color:var(--muted);margin-top:8px}
+
+    /* ALERT BANNER */
+    .alert-banner{border-radius:14px;padding:14px 16px;margin-bottom:16px;
+      display:flex;align-items:flex-start;gap:12px;animation:fadeIn 0.3s ease}
+    .alert-banner.danger{background:#FDE8EC;border:1px solid #F5BCC8}
+    .alert-banner.warning{background:#FFF8E1;border:1px solid #FFE082}
+    .alert-banner.normal{background:var(--mint-light);border:1px solid var(--mint-mid)}
+    .alert-icon{font-size:22px;flex-shrink:0}
+    .alert-title{font-size:14px;font-weight:700;margin-bottom:2px}
+    .alert-msg{font-size:13px;opacity:0.85;line-height:1.5}
+    .danger .alert-title{color:#8B2035}
+    .warning .alert-title{color:#856404}
+    .normal .alert-title{color:var(--mint-dark)}
+
+    /* CHART */
+    .chart-section{background:var(--surface);border-radius:20px;padding:20px;
+      box-shadow:0 2px 16px rgba(0,0,0,0.07);margin-bottom:24px}
+    .chart-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+    .chart-tab{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);
+      background:var(--bg);font-size:12px;font-weight:600;cursor:pointer;
+      transition:all 0.2s;font-family:inherit;color:var(--muted)}
+    .chart-tab.active{background:var(--mint-dark);color:#fff;border-color:var(--mint-dark)}
+    .chart-wrap{position:relative;height:220px}
+
+    /* HISTORY */
+    .history-section{background:var(--surface);border-radius:20px;padding:20px;
+      box-shadow:0 2px 16px rgba(0,0,0,0.07)}
+    .history-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+    .history-item{display:flex;align-items:center;gap:12px;padding:12px 14px;
+      background:var(--bg);border-radius:12px;transition:background 0.2s}
+    .history-item:hover{background:#EDECEA}
+    .history-emoji{font-size:20px;width:36px;text-align:center}
+    .history-info{flex:1}
+    .history-name{font-size:13px;font-weight:700;color:var(--text)}
+    .history-time{font-size:11px;color:var(--muted);margin-top:1px}
+    .history-val{font-size:15px;font-weight:800;color:var(--text)}
+    .history-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-icon{font-size:48px;margin-bottom:12px}
+
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .vital-card{animation:cardIn 0.4s ease both}
+    .vital-card:nth-child(1){animation-delay:0.05s}
+    .vital-card:nth-child(2){animation-delay:0.1s}
+    .vital-card:nth-child(3){animation-delay:0.15s}
+    .vital-card:nth-child(4){animation-delay:0.2s}
+    .vital-card:nth-child(5){animation-delay:0.25s}
+    .vital-card:nth-child(6){animation-delay:0.3s}
+
+    /* DOCTOR SHARE */
+    .share-bar{background:linear-gradient(135deg,#3B82F6,#6366F1);border-radius:16px;
+      padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:24px;
+      box-shadow:0 4px 20px rgba(59,130,246,0.3)}
+    .share-bar-text{flex:1;color:#fff}
+    .share-bar-title{font-size:15px;font-weight:700}
+    .share-bar-sub{font-size:12px;opacity:0.85;margin-top:2px}
+    .share-btn{padding:10px 18px;background:rgba(255,255,255,0.25);color:#fff;
+      border:1.5px solid rgba(255,255,255,0.4);border-radius:10px;font-size:13px;
+      font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+    .share-btn:hover{background:rgba(255,255,255,0.35)}
+
+    .msg{padding:10px 14px;border-radius:10px;font-size:13px;font-weight:500;
+      margin-bottom:12px;display:none}
+    .msg.show{display:block}
+    .msg.success{background:var(--mint-light);color:var(--mint-dark);border:1px solid var(--mint-mid)}
+    .msg.error{background:#FDE8EC;color:#8B2035;border:1px solid #F5BCC8}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <button class="header-back" onclick="window.location.href='index.html'">←</button>
+  <div>
+    <div class="header-title">📊 Vitals Tracker</div>
+    <div class="header-sub">Monitor your health in real time</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ALERT AREA -->
+  <div id="alertArea"></div>
+
+  <!-- VITAL SUMMARY CARDS -->
+  <div class="vitals-grid" id="vitalsGrid">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- DOCTOR SHARE BAR -->
+  <div class="share-bar">
+    <span style="font-size:32px">👨‍⚕️</span>
+    <div class="share-bar-text">
+      <div class="share-bar-title">Share with your Doctor</div>
+      <div class="share-bar-sub">Generate a health report with all your vitals</div>
+    </div>
+    <button class="share-btn" onclick="generateReport()">📋 Get Report</button>
+  </div>
+
+  <!-- LOG VITALS -->
+  <div class="log-section">
+    <div class="section-title">➕ Log a Vital</div>
+    <div class="vital-select-row" id="vitalPills"></div>
+    <div id="logMsg" class="msg"></div>
+    <div class="input-row" id="inputRow">
+      <!-- filled by JS based on selection -->
+    </div>
+    <div class="hint-text" id="hintText"></div>
+  </div>
+
+  <!-- CHART -->
+  <div class="chart-section">
+    <div class="section-title">📈 Trend Graph</div>
+    <div class="chart-tabs" id="chartTabs"></div>
+    <div class="chart-wrap">
+      <canvas id="vitalsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section">
+    <div class="section-title">🕐 Recent History</div>
+    <div class="history-list" id="historyList">
+      <div class="empty-state"><div class="empty-icon">📋</div><div>No vitals logged yet</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_URL = 'http://127.0.0.1:8000';
+const token   = localStorage.getItem('nurseai_token');
+if (!token) window.location.href = 'login.html';
+
+// ── VITAL DEFINITIONS ──────────────────────────────────────────────────────
+const VITALS = [
+  {
+    key:'bp', label:'Blood Pressure', icon:'❤️', unit:'mmHg', color:'#E8556D',
+    fields:[
+      {id:'bpSys', placeholder:'Systolic (e.g. 120)', label:'Systolic'},
+      {id:'bpDia', placeholder:'Diastolic (e.g. 80)', label:'Diastolic'}
+    ],
+    hint:'Normal: 90-120 / 60-80 mmHg',
+    check(v) {
+      const [s,d] = v.split('/').map(Number);
+      if (s>140||d>90) return {status:'High',cls:'status-high',alert:'danger',msg:`BP ${v} mmHg is HIGH. Risk of hypertension. Please rest and contact your doctor if persistent.`};
+      if (s<90||d<60)  return {status:'Low', cls:'status-low', alert:'warning',msg:`BP ${v} mmHg is LOW. Stay hydrated, avoid standing quickly.`};
+      return {status:'Normal ✓',cls:'status-normal',alert:'normal',msg:`BP ${v} mmHg is normal. Keep it up!`};
+    }
+  },
+  {
+    key:'sugar', label:'Blood Sugar', icon:'🩸', unit:'mg/dL', color:'#F59E0B',
+    fields:[{id:'sugarVal', placeholder:'e.g. 95', label:'Blood Sugar (mg/dL)'}],
+    hint:'Fasting normal: 70-100 mg/dL | After meal: <140 mg/dL',
+    check(v) {
+      const n = Number(v);
+      if (n>200) return {status:'Very High',cls:'status-high',alert:'danger',msg:`Blood sugar ${v} mg/dL is VERY HIGH. Risk of hyperglycemia. Check with your doctor immediately.`};
+      if (n>140) return {status:'High',cls:'status-high',alert:'warning',msg:`Blood sugar ${v} mg/dL is elevated. Avoid sugary foods and monitor closely.`};
+      if (n<70)  return {status:'Low',cls:'status-low',alert:'danger',msg:`Blood sugar ${v} mg/dL is LOW. Eat something sweet immediately to avoid hypoglycemia.`};
+      return {status:'Normal ✓',cls:'status-normal',alert:'normal',msg:`Blood sugar ${v} mg/dL is normal range.`};
+    }
+  },
+  {
+    key:'hr', label:'Heart Rate', icon:'💓', unit:'bpm', color:'#E8556D',
+    fields:[{id:'hrVal', placeholder:'e.g. 72', label:'Heart Rate (bpm)'}],
+    hint:'Normal resting: 60-100 bpm',
+    check(v) {
+      const n = Number(v);
+      if (n>100) return {status:'High',cls:'status-high',alert:'warning',msg:`Heart rate ${v} bpm is HIGH (tachycardia). Rest and avoid strenuous activity.`};
+      if (n<60)  return {status:'Low',cls:'status-low',alert:'warning',msg:`Heart rate ${v} bpm is LOW (bradycardia). Monitor and consult doctor if dizzy.`};
+      return {status:'Normal ✓',cls:'status-normal',alert:'normal',msg:`Heart rate ${v} bpm is normal.`};
+    }
+  },
+  {
+    key:'spo2', label:'SpO2', icon:'🫁', unit:'%', color:'#3B82F6',
+    fields:[{id:'spo2Val', placeholder:'e.g. 98', label:'Oxygen Level (%)'}],
+    hint:'Normal: 95-100%',
+    check(v) {
+      const n = Number(v);
+      if (n<90)  return {status:'Critical',cls:'status-high',alert:'danger',msg:`SpO2 ${v}% is CRITICALLY LOW. Seek emergency medical help immediately!`};
+      if (n<95)  return {status:'Low',cls:'status-high',alert:'warning',msg:`SpO2 ${v}% is below normal. Monitor breathing, consult doctor.`};
+      return {status:'Normal ✓',cls:'status-normal',alert:'normal',msg:`SpO2 ${v}% is normal oxygen level.`};
+    }
+  },
+  {
+    key:'temp', label:'Temperature', icon:'🌡️', unit:'°F', color:'#8B5CF6',
+    fields:[{id:'tempVal', placeholder:'e.g. 98.6', label:'Temperature (°F)'}],
+    hint:'Normal: 97–99°F (36.1–37.2°C)',
+    check(v) {
+      const n = Number(v);
+      if (n>=103)  return {status:'High Fever',cls:'status-high',alert:'danger',msg:`Temperature ${v}°F is HIGH FEVER. Take medication and see a doctor immediately.`};
+      if (n>=100.4) return {status:'Fever',cls:'status-high',alert:'warning',msg:`Temperature ${v}°F indicates fever. Rest, hydrate and monitor.`};
+      if (n<97)    return {status:'Low',cls:'status-low',alert:'warning',msg:`Temperature ${v}°F is below normal (hypothermia risk). Keep warm.`};
+      return {status:'Normal ✓',cls:'status-normal',alert:'normal',msg:`Temperature ${v}°F is normal.`};
+    }
+  },
+  {
+    key:'weight', label:'Weight', icon:'⚖️', unit:'kg', color:'#10B981',
+    fields:[{id:'weightVal', placeholder:'e.g. 70', label:'Weight (kg)'}],
+    hint:'Log regularly to track trends',
+    check(v) {
+      return {status:'Logged ✓',cls:'status-normal',alert:'normal',msg:`Weight ${v} kg logged successfully.`};
+    }
+  }
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let selectedVital = VITALS[0];
+let allVitals     = [];
+let chart         = null;
+let activeChartKey = 'bp';
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+async function init() {
+  renderCards();
+  renderPills();
+  renderInputs();
+  renderChartTabs();
+  await loadVitals();
+}
+
+// ── RENDER SUMMARY CARDS ───────────────────────────────────────────────────
+function renderCards() {
+  const grid = document.getElementById('vitalsGrid');
+  grid.innerHTML = VITALS.map(v => {
+    const latest = allVitals.filter(x => x.type === v.key).slice(-1)[0];
+    const result = latest ? v.check(latest.value) : null;
+    const cardCls = result ? (result.alert === 'danger' ? 'alert' : result.alert === 'warning' ? 'warning' : '') : '';
+    return `
+      <div class="vital-card ${cardCls}" onclick="selectVitalByKey('${v.key}')" style="border-color:${cardCls?'':'transparent'}">
+        <div class="vital-card-glow" style="background:${v.color}"></div>
+        <span class="vital-icon">${v.icon}</span>
+        <div class="vital-name">${v.label}</div>
+        <div class="vital-value">${latest ? latest.value : '—'}</div>
+        <div class="vital-unit">${v.unit}</div>
+        <span class="vital-status ${result ? result.cls : 'status-empty'}">${result ? result.status : 'Not logged'}</span>
+      </div>`;
+  }).join('');
+}
+
+// ── RENDER PILLS ───────────────────────────────────────────────────────────
+function renderPills() {
+  document.getElementById('vitalPills').innerHTML = VITALS.map(v =>
+    `<button class="vital-pill ${v.key===selectedVital.key?'active':''}" onclick="selectVitalByKey('${v.key}')">${v.icon} ${v.label}</button>`
+  ).join('');
+}
+
+// ── SELECT VITAL ───────────────────────────────────────────────────────────
+function selectVitalByKey(key) {
+  selectedVital = VITALS.find(v => v.key === key);
+  renderPills();
+  renderInputs();
+  document.getElementById('logMsg').className = 'msg';
+}
+
+// ── RENDER INPUTS ──────────────────────────────────────────────────────────
+function renderInputs() {
+  const row = document.getElementById('inputRow');
+  row.innerHTML = selectedVital.fields.map(f => `
+    <div class="form-group">
+      <label>${f.label}</label>
+      <input type="number" id="${f.id}" placeholder="${f.placeholder}" step="0.1"/>
+    </div>
+  `).join('') + `
+    <button class="log-btn" onclick="logVital()">Log Now</button>
+  `;
+  document.getElementById('hintText').textContent = selectedVital.hint;
+}
+
+// ── LOG VITAL ──────────────────────────────────────────────────────────────
+async function logVital() {
+  const v = selectedVital;
+  let value = '';
+
+  if (v.key === 'bp') {
+    const s = document.getElementById('bpSys').value.trim();
+    const d = document.getElementById('bpDia').value.trim();
+    if (!s || !d) { showMsg('logMsg','⚠️ Enter both systolic and diastolic values.','error'); return; }
+    value = `${s}/${d}`;
+  } else {
+    const input = document.getElementById(v.fields[0].id);
+    value = input.value.trim();
+    if (!value) { showMsg('logMsg','⚠️ Please enter a value.','error'); return; }
+  }
+
+  const result = v.check(value);
+
+  try {
+    const res = await fetch(API_URL + '/vitals/', {
+      method:'POST',
+      headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
+      body: JSON.stringify({
+        type: v.key,
+        label: v.label,
+        value: value,
+        unit: v.unit,
+        status: result.status
+      })
+    });
+
+    if (!res.ok) throw new Error('Failed to save');
+    showMsg('logMsg','✅ Vital logged successfully!','success');
+
+    // Clear inputs
+    v.fields.forEach(f => { const el=document.getElementById(f.id); if(el) el.value=''; });
+
+    // Show alert
+    showAlert(result, v, value);
+
+    // Speak alert for abnormal values
+    if (result.alert !== 'normal') speakAlert(result.msg);
+
+    await loadVitals();
+
+  } catch(e) {
+    // Save locally if API fails
+    const local = JSON.parse(localStorage.getItem('nurseai_vitals')||'[]');
+    local.push({type:v.key,label:v.label,value,unit:v.unit,status:result.status,logged_at:new Date().toISOString()});
+    localStorage.setItem('nurseai_vitals', JSON.stringify(local));
+    showMsg('logMsg','✅ Saved locally (backend offline).','success');
+    showAlert(result, v, value);
+    if (result.alert !== 'normal') speakAlert(result.msg);
+    allVitals = local;
+    renderCards();
+    renderHistory();
+    updateChart(activeChartKey);
+  }
+}
+
+// ── SHOW ALERT ─────────────────────────────────────────────────────────────
+function showAlert(result, vital, value) {
+  const area = document.getElementById('alertArea');
+  const icons = {danger:'🚨', warning:'⚠️', normal:'✅'};
+  area.innerHTML = `
+    <div class="alert-banner ${result.alert}">
+      <span class="alert-icon">${icons[result.alert]}</span>
+      <div>
+        <div class="alert-title">${vital.label}: ${value} ${vital.unit} — ${result.status}</div>
+        <div class="alert-msg">${result.msg}</div>
+      </div>
+    </div>`;
+  area.scrollIntoView({behavior:'smooth'});
+}
+
+// ── SPEAK ALERT ────────────────────────────────────────────────────────────
+function speakAlert(msg) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance('Alert! ' + msg);
+  u.rate = 0.85; u.lang = 'en-US'; u.volume = 1.0;
+  window.speechSynthesis.speak(u);
+}
+
+// ── LOAD VITALS FROM API ───────────────────────────────────────────────────
+async function loadVitals() {
+  try {
+    const res = await fetch(API_URL + '/vitals/', {
+      headers:{'Authorization':'Bearer '+token}
+    });
+    if (res.ok) {
+      allVitals = await res.json();
+    } else {
+      allVitals = JSON.parse(localStorage.getItem('nurseai_vitals')||'[]');
+    }
+  } catch(e) {
+    allVitals = JSON.parse(localStorage.getItem('nurseai_vitals')||'[]');
+  }
+  renderCards();
+  renderHistory();
+  renderChartTabs();
+  updateChart(activeChartKey);
+}
+
+// ── RENDER HISTORY ─────────────────────────────────────────────────────────
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!allVitals.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div>No vitals logged yet</div></div>';
+    return;
+  }
+  const sorted = [...allVitals].reverse().slice(0, 30);
+  list.innerHTML = sorted.map(v => {
+    const def = VITALS.find(x => x.type===v.type || x.key===v.type);
+    const icon = def ? def.icon : '📊';
+    const statusCls = v.status && v.status.includes('High') ? 'status-high'
+                    : v.status && v.status.includes('Low')  ? 'status-low'
+                    : 'status-normal';
+    const time = new Date(v.logged_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `
+      <div class="history-item">
+        <div class="history-emoji">${icon}</div>
+        <div class="history-info">
+          <div class="history-name">${v.label}</div>
+          <div class="history-time">${time}</div>
+        </div>
+        <div>
+          <span class="history-val">${v.value} ${v.unit}</span>
+          <span class="history-badge ${statusCls}" style="background:${statusCls==='status-high'?'#FDE8EC':statusCls==='status-low'?'#FFF3CD':'#E4F7F0'};color:${statusCls==='status-high'?'#C0392B':statusCls==='status-low'?'#856404':'#1A8C65'}">${v.status||''}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── CHART ──────────────────────────────────────────────────────────────────
+function renderChartTabs() {
+  document.getElementById('chartTabs').innerHTML = VITALS.map(v =>
+    `<button class="chart-tab ${v.key===activeChartKey?'active':''}" onclick="switchChart('${v.key}')">${v.icon} ${v.label}</button>`
+  ).join('');
+}
+
+function switchChart(key) {
+  activeChartKey = key;
+  renderChartTabs();
+  updateChart(key);
+}
+
+function updateChart(key) {
+  const def = VITALS.find(v => v.key === key);
+  const data = allVitals.filter(v => v.type === key).slice(-10);
+
+  const labels = data.map(v => new Date(v.logged_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}));
+  let datasets = [];
+
+  if (key === 'bp') {
+    const sys = data.map(v => Number(v.value.split('/')[0]));
+    const dia = data.map(v => Number(v.value.split('/')[1]));
+    datasets = [
+      {label:'Systolic',data:sys,borderColor:'#E8556D',backgroundColor:'rgba(232,85,109,0.1)',tension:0.4,fill:true,pointRadius:5,pointBackgroundColor:'#E8556D'},
+      {label:'Diastolic',data:dia,borderColor:'#F59E0B',backgroundColor:'rgba(245,158,11,0.1)',tension:0.4,fill:true,pointRadius:5,pointBackgroundColor:'#F59E0B'}
+    ];
+  } else {
+    datasets = [{
+      label: def.label,
+      data: data.map(v => Number(v.value)),
+      borderColor: def.color,
+      backgroundColor: def.color + '22',
+      tension: 0.4, fill: true,
+      pointRadius: 5, pointBackgroundColor: def.color
+    }];
+  }
+
+  const ctx = document.getElementById('vitalsChart').getContext('2d');
+  if (chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position:'top', labels:{ font:{family:'Plus Jakarta Sans',size:12}, padding:16 } },
+        tooltip: { backgroundColor:'#1C1C1E', titleFont:{family:'Plus Jakarta Sans'}, bodyFont:{family:'Plus Jakarta Sans'} }
+      },
+      scales: {
+        x: { grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{family:'Plus Jakarta Sans',size:11}} },
+        y: { grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{family:'Plus Jakarta Sans',size:11}} }
+      }
+    }
+  });
+}
+
+// ── GENERATE REPORT ────────────────────────────────────────────────────────
+function generateReport() {
+  const lines = ['NurseAI Health Report', '='.repeat(40), `Generated: ${new Date().toLocaleString()}`, ''];
+  VITALS.forEach(v => {
+    const latest = allVitals.filter(x => x.type === v.key).slice(-1)[0];
+    lines.push(`${v.icon} ${v.label}: ${latest ? latest.value + ' ' + v.unit + ' — ' + latest.status : 'Not recorded'}`);
+  });
+  lines.push('', '='.repeat(40), 'Share this report with your doctor.');
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'NurseAI_Health_Report.txt';
+  a.click();
+}
+
+// ── UTILS ──────────────────────────────────────────────────────────────────
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg show ' + type;
+  setTimeout(() => el.className = 'msg', 4000);
+}
+
+init();
+</script>
+</body>
+</html>
